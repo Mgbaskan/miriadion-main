@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://unpkg.com; script-src 'self' https://unpkg.com 'unsafe-eval'; style-src 'self' 'unsafe-inline'; worker-src blob:;">
+    <title>MP4 Converter - Video Converter</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 MP4 Converter</h1>
+            <p>Real video conversion powered by FFmpeg.wasm</p>
+        </div>
+
+        <div class="upload-section" id="uploadSection">
+            <div class="upload-icon">📁</div>
+            <div class="upload-text">Drag your file here or click to select</div>
+            <div class="upload-hint">Supported formats: AVI, MOV, MKV, WMV, FLV, WebM (Max 500MB)</div>
+            <input type="file" id="fileInput" accept="video/*">
+        </div>
+
+        <div class="file-info" id="fileInfo">
+            <h4>📄 File Information</h4>
+            <div class="file-details" id="fileDetails"></div>
+        </div>
+
+        <div class="format-selection">
+            <div class="format-option selected" data-format="mp4">
+                <h3>MP4</h3>
+                <p>Universal compatibility</p>
+            </div>
+            <div class="format-option" data-format="webm">
+                <h3>WebM</h3>
+                <p>Web optimized</p>
+            </div>
+            <div class="format-option" data-format="avi">
+                <h3>AVI</h3>
+                <p>High quality</p>
+            </div>
+            <div class="format-option" data-format="mov">
+                <h3>MOV</h3>
+                <p>Apple compatible</p>
+            </div>
+        </div>
+
+        <div class="quality-selection">
+            <h3>🎯 Quality Selection</h3>
+            <div class="quality-options">
+                <div class="quality-btn" data-quality="720p">720p HD</div>
+                <div class="quality-btn selected" data-quality="1080p">1080p Full HD</div>
+                <div class="quality-btn" data-quality="1440p">1440p 2K</div>
+                <div class="quality-btn" data-quality="2160p">2160p 4K</div>
+            </div>
+        </div>
+
+        <button class="convert-btn" id="convertBtn" disabled>
+            🔄 Start Conversion
+        </button>
+
+        <div class="progress-section" id="progressSection">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">Initializing conversion...</div>
+        </div>
+    </div>
+
+    <!-- FFmpeg.wasm -->
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.0/dist/ffmpeg.min.js"></script>
+    
+    <!-- Application Scripts -->
+    <script src="js/converter.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
