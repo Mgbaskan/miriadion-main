@@ -1,90 +1,6 @@
-// FFmpeg.wasm Video Converter
-// Real video conversion functionality
-
+// Real browser-side FFmpeg conversion. No simulated downloads.
 let ffmpeg = null;
-
-async function loadFFmpeg() {
-    try {
-        progressText.textContent = 'Loading FFmpeg... This may take a moment.';
-        
-        // Load FFmpeg from CDN
-        const { createFFmpeg, fetchFile } = FFmpeg;
-        ffmpeg = createFFmpeg({ 
-            log: true,
-            corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
-        });
-        
-        await ffmpeg.load();
-        ffmpegLoaded = true;
-        
-        showNotification('FFmpeg loaded successfully! Ready to convert.', 'success');
-        console.log('FFmpeg loaded successfully');
-    } catch (error) {
-        console.error('FFmpeg load error:', error);
-        showNotification('Failed to load FFmpeg. Using fallback mode.', 'warning');
-        ffmpegLoaded = false;
-    }
-}
-
-async function convertVideo(file, format, quality) {
-    if (!ffmpeg || !ffmpegLoaded) {
-        // Fallback to simulated conversion
-        return simulateConversion(file, format);
-    }
-
-    try {
-        const inputName = 'input' + getFileExtension(file.name);
-        const outputName = `output.${format}`;
-
-        // Update progress
-        updateProgress(0, 'Reading file...');
-        
-        // Write file to FFmpeg filesystem
-        ffmpeg.FS('writeFile', inputName, await fetchFile(file));
-        
-        updateProgress(10, 'Starting conversion...');
-        
-        // Get quality settings
-        const qualitySettings = getQualitySettings(quality);
-        
-        // Run FFmpeg conversion
-        await ffmpeg.run(
-            '-i', inputName,
-            '-c:v', 'libx264',
-            '-crf', qualitySettings.crf,
-            '-preset', 'medium',
-            '-c:a', 'aac',
-            '-b:a', '128k',
-            outputName
-        );
-        
-        updateProgress(90, 'Finalizing...');
-        
-        // Read output file
-        const data = ffmpeg.FS('readFile', outputName);
-        const blob = new Blob([data.buffer], { type: `video/${format}` });
-        
-        updateProgress(100, 'Conversion completed!');
-        
-        // Download file
-        downloadFile(blob, file.name.replace(/\.[^/.]+$/, '') + '.' + format);
-        
-        // Clean up
-        ffmpeg.FS('unlink', inputName);
-        ffmpeg.FS('unlink', outputName);
-        
-        // Reset UI
-        setTimeout(() => {
-            progressSection.style.display = 'none';
-            progressFill.style.width = '0%';
-            convertBtn.disabled = false;
-            showNotification('Conversion completed successfully!', 'success');
-        }, 1000);
-        
-    } catch (error) {
-        throw new Error('Conversion failed: ' + error.message);
-    }
-}
+let ffmpegLoadPromise = null;
 
 function getQualitySettings(quality) {
     const settings = {
@@ -93,17 +9,81 @@ function getQualitySettings(quality) {
         '1440p': { crf: '20', width: 2560, height: 1440 },
         '2160p': { crf: '18', width: 3840, height: 2160 }
     };
-    
     return settings[quality] || settings['1080p'];
 }
 
-function getFileExtension(filename) {
-    return filename.substring(filename.lastIndexOf('.'));
+function getConversionArgs(input, output, format, quality) {
+    const q = getQualitySettings(quality);
+    const scale = 'scale=' + q.width + ':' + q.height + ':force_original_aspect_ratio=decrease:force_divisible_by=2';
+    const codecs = {
+        mp4: ['-c:v', 'libx264', '-crf', q.crf, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart'],
+        mov: ['-c:v', 'libx264', '-crf', q.crf, '-preset', 'medium', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k'],
+        webm: ['-c:v', 'libvpx-vp9', '-crf', String(Number(q.crf) + 8), '-b:v', '0', '-c:a', 'libopus', '-b:a', '128k'],
+        avi: ['-c:v', 'mpeg4', '-q:v', Number(q.crf) <= 20 ? '3' : '5', '-c:a', 'libmp3lame', '-b:a', '128k']
+    };
+    if (!Object.prototype.hasOwnProperty.call(codecs, format)) throw new Error('Unsupported output format.');
+    return ['-y', '-i', input, '-map', '0:v:0', '-map', '0:a:0?', '-vf', scale, ...codecs[format], output];
 }
 
-function updateProgress(percent, text) {
+async function loadFFmpeg() {
+    if (ffmpegLoaded && ffmpeg) return ffmpeg;
+    if (ffmpegLoadPromise) return ffmpegLoadPromise;
+    ffmpegLoadPromise = (async () => {
+        try {
+            if (typeof FFmpeg === 'undefined') throw new Error('FFmpeg script is unavailable.');
+            if (typeof SharedArrayBuffer === 'undefined') throw new Error('Cross-origin isolation is required. Use npm start or a host with COOP and COEP headers.');
+            ffmpeg = FFmpeg.createFFmpeg({
+                log: false,
+                corePath: 'https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js'
+            });
+            await ffmpeg.load();
+            ffmpegLoaded = true;
+            return ffmpeg;
+        } catch (error) {
+            ffmpegLoaded = false;
+            ffmpeg = null;
+            throw error;
+        } finally {
+            ffmpegLoadPromise = null;
+        }
+    })();
+    return ffmpegLoadPromise;
+}
+
+function getFileExtension(filename) {
+    const match = filename.match(/\.[a-z0-9]{1,10}$/i);
+    return match ? match[0].toLowerCase() : '';
+}
+
+function updateProgress(percent, message) {
     progressFill.style.width = percent + '%';
-    progressText.textContent = text;
+    progressText.textContent = message;
+}
+
+async function convertVideo(file, format, quality) {
+    const engine = await loadFFmpeg();
+    const input = 'input' + getFileExtension(file.name);
+    const output = 'output.' + format;
+    const args = getConversionArgs(input, output, format, quality);
+    const mime = {mp4:'video/mp4', mov:'video/quicktime', webm:'video/webm', avi:'video/x-msvideo'};
+    try {
+        updateProgress(5, 'Reading video...');
+        engine.FS('writeFile', input, await FFmpeg.fetchFile(file));
+        engine.setProgress(({ratio}) => {
+            if (Number.isFinite(ratio)) updateProgress(Math.min(95, Math.max(10, 10 + 85 * ratio)), 'Converting video...');
+        });
+        await engine.run(...args);
+        const data = engine.FS('readFile', output);
+        if (!data || !data.length) throw new Error('Encoder produced no output.');
+        const blob = new Blob([data], {type: mime[format]});
+        downloadFile(blob, file.name.replace(/\.[^/.]+$/, '') + '.' + format);
+        updateProgress(100, 'Conversion completed.');
+    } finally {
+        for (const name of [input, output]) {
+            try { engine.FS('unlink', name); } catch (_) {}
+        }
+        engine.setProgress(() => {});
+    }
 }
 
 function downloadFile(blob, filename) {
@@ -111,56 +91,12 @@ function downloadFile(blob, filename) {
     const link = document.createElement('a');
     link.href = url;
     link.download = filename;
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
-// Fallback: Simulated conversion for when FFmpeg is not available
-function simulateConversion(file, format) {
-    return new Promise((resolve) => {
-        let progress = 0;
-        const interval = setInterval(() => {
-            progress += Math.random() * 15;
-            
-            if (progress >= 100) {
-                progress = 100;
-                clearInterval(interval);
-                
-                // Just rename the file (no real conversion)
-                const link = document.createElement('a');
-                link.href = URL.createObjectURL(file);
-                link.download = file.name.replace(/\.[^/.]+$/, '') + '.' + format;
-                link.click();
-                
-                setTimeout(() => {
-                    progressSection.style.display = 'none';
-                    progressFill.style.width = '0%';
-                    convertBtn.disabled = false;
-                    showNotification('Note: Simulated conversion (FFmpeg not loaded)', 'warning');
-                    resolve();
-                }, 1000);
-            }
-
-            progressFill.style.width = progress + '%';
-            
-            if (progress < 30) {
-                progressText.textContent = 'Analyzing video...';
-            } else if (progress < 70) {
-                progressText.textContent = `Converting to ${format.toUpperCase()}... ${Math.round(progress)}%`;
-            } else if (progress < 95) {
-                progressText.textContent = 'Finalizing...';
-            } else {
-                progressText.textContent = 'Conversion completed!';
-            }
-        }, 200);
-    });
-}
-
-// Export for testing
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = {
-        loadFFmpeg,
-        convertVideo,
-        getQualitySettings
-    };
+    module.exports = {loadFFmpeg, convertVideo, getQualitySettings, getConversionArgs, getFileExtension};
 }
