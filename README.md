@@ -1,173 +1,79 @@
-# 🎬 Miriadion - Video Converter
+<h1 align="center">Miriadion — Browser Video Converter</h1>
 
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-prototype-yellow.svg)]()
+<p align="center">An experimental browser-based video conversion interface with an FFmpeg.wasm integration and modular JavaScript.</p>
 
-## ✅ FULLY FUNCTIONAL - TAM FONKSİYONEL
+<p align="center">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-B59B00?style=flat-square" />
+  <img alt="FFmpeg.wasm" src="https://img.shields.io/badge/FFmpeg.wasm-007808?style=flat-square" />
+  <img alt="Jest" src="https://img.shields.io/badge/Jest-C21325?style=flat-square" />
+  <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/License-Apache%202.0-64748b?style=flat-square" /></a>
+</p>
 
-**Bu uygulama artık gerçek video dönüştürme yapabiliyor!**  
-FFmpeg.wasm entegrasyonu ile tarayıcıda gerçek video dönüştürme işlemleri yapılabilir.
+## Overview
 
-## 📖 Açıklama
+Miriadion explores in-browser video conversion using FFmpeg.wasm. It separates the conversion logic from UI event handling and styling, and includes a Jest test configuration.
 
-Miriadion, tarayıcı tabanlı bir video dönüştürme aracı olarak tasarlanmıştır. Modern ve kullanıcı dostu bir arayüz sunar.
+## Features
 
-## ✨ Özellikler
+- Video file selection and drag-and-drop
+- MP4, WebM, AVI and MOV format options in the interface
+- Quality presets, file information and conversion progress
+- FFmpeg.wasm integration loaded from a CDN
+- Modular JavaScript and CSS
+- Jest tests for selected application behavior
 
-- 🎥 **Gerçek Video Dönüştürme**: FFmpeg.wasm ile tarayıcıda çalışır
-- 🎨 Modern ve responsive tasarım
-- 📱 Mobil uyumlu arayüz
-- 🖱️ Sürükle-bırak (drag & drop) desteği
-- 🎯 Format seçimi (MP4, WebM, AVI, MOV)
-- 📊 Kalite seçenekleri (720p, 1080p, 1440p, 2160p)
-- 📁 Dosya bilgilerini görüntüleme
-- 🔔 Bildirim sistemi
-- 🔒 XSS koruması ile güvenli
-- 📦 Modüler kod yapısı (ayrı CSS/JS dosyaları)
-- ✅ Unit testler
+## Getting started
 
-## 🚧 Geliştirilmekte Olan Özellikler
+Requires Node.js and npm for the development commands, a modern browser, and network access for the FFmpeg CDN.
 
-- ⏳ Batch işleme (çoklu dosya)
-- ⏳ Video düzenleme özellikleri
-- ⏳ Progressive Web App (PWA) desteği
-- ⏳ Çoklu dil desteği
-
-## 🚀 Kurulum ve Kullanım
-
-### Hızlı Başlangıç
-
-1. **Projeyi klonlayın:**
 ```bash
-git clone https://github.com/yourusername/miriadion.git
-cd miriadion
-```
-
-2. **Bağımlılıkları yükleyin (opsiyonel - testler için):**
-```bash
+git clone https://github.com/Mgbaskan/miriadion-main.git
+cd miriadion-main
 npm install
-```
-
-3. **Yerel sunucu başlatın:**
-```bash
-# npm ile
 npm start
-
-# veya Python ile
-python -m http.server 8000
-
-# veya npx ile
-npx serve .
 ```
 
-4. **Tarayıcıda açın:**
-- `http://localhost:3000` (npm start)
-- `http://localhost:8000` (Python)
+Open the local URL printed by the server.
 
-### Testleri Çalıştırma
+### Tests
 
 ```bash
-# Tüm testleri çalıştır
 npm test
-
-# Test coverage
 npm run test:coverage
-
-# Watch mode
 npm run test:watch
 ```
 
-### Desteklenen Tarayıcılar
+## Architecture
 
-- ✅ Chrome 90+
-- ✅ Firefox 88+
-- ✅ Safari 14+
-- ✅ Edge 90+
-
-## 📋 Sistem Gereksinimleri
-
-- Modern web tarayıcısı
-- JavaScript etkin olmalı
-- İnternet bağlantısı (gelecekte offline desteği planlanıyor)
-
-## ⚠️ Sınırlamalar
-
-- **Maksimum dosya boyutu:** 500MB
-- **Desteklenen formatlar:** Sadece video dosyaları (video/*)
-- **İşlevsellik:** Gerçek dönüştürme henüz mevcut değil
-
-## 🛠️ Geliştirme
-
-### Katkıda Bulunma
-
-1. Fork yapın
-2. Feature branch oluşturun (`git checkout -b feature/amazing-feature`)
-3. Değişikliklerinizi commit edin (`git commit -m 'feat: Add amazing feature'`)
-4. Branch'i push edin (`git push origin feature/amazing-feature`)
-5. Pull Request açın
-
-### Geliştirme Öncelikleri
-
-1. **Tamamlandı:** ✅ FFmpeg.wasm entegrasyonu ile gerçek dönüştürme
-2. **Tamamlandı:** ✅ Güvenlik iyileştirmeleri (XSS koruması)
-3. **Tamamlandı:** ✅ Unit test coverage
-4. **Tamamlandı:** ✅ Modüler kod yapısı
-5. **Devam Ediyor:** ⏳ PWA dönüşümü
-6. **Planlanan:** 📋 Batch işleme
-
-## 📚 Dokümantasyon
-
-Detaylı teknik analiz ve iyileştirme önerileri için [PROJE_ANALIZ_RAPORU.md](PROJE_ANALIZ_RAPORU.md) dosyasına bakın.
-
-## 📁 Proje Yapısı
-
-```
+```text
 miriadion-main/
+├── index.html          # Interface
 ├── css/
-│   └── styles.css          # Tüm stiller
+│   └── styles.css      # Visual styles
 ├── js/
-│   ├── app.js              # Ana uygulama mantığı
-│   └── converter.js        # FFmpeg.wasm entegrasyonu
+│   ├── app.js          # UI events and validation
+│   └── converter.js    # FFmpeg integration and fallback
 ├── tests/
-│   └── app.test.js         # Unit testler
-├── index.html              # Ana HTML dosyası
-├── package.json            # NPM yapılandırması
-├── README.md               # Bu dosya
-├── LICENSE                 # Apache 2.0 lisansı
-├── .gitignore             # Git ignore kuralları
-└── PROJE_ANALIZ_RAPORU.md # Detaylı teknik analiz
+│   └── app.test.js     # Application tests
+├── package.json        # Scripts and test configuration
+└── LICENSE
 ```
 
-## 🐛 Bilinen Sorunlar
+## Current limitations
 
-- Büyük dosyalar (>200MB) yavaş işlenebilir
-- Safari'de bazı video codec'leri desteklenmeyebilir
-- Mobile cihazlarda bellek sınırlamaları olabilir
+- This is a prototype: end-to-end conversion is not verified for every format.
+- The current conversion routine uses H.264/AAC regardless of selected container; format compatibility may vary.
+- Quality presets affect CRF, but the current command does not apply their resolution settings.
+- If FFmpeg fails to load, the fallback simulates progress and renames the original file without transcoding it.
+- The interface rejects files larger than 500 MiB; browser memory and runtime restrictions may impose lower practical limits.
 
-## 📝 Lisans
+## Roadmap
 
-Bu proje Apache License 2.0 ile lisanslanmıştır. Detaylar için [LICENSE](LICENSE) dosyasına bakın.
+- Validate format-specific encoding and output files
+- Replace simulated fallback with an explicit failure state
+- Apply resolution presets and improve large-file handling
+- Explore batch processing and offline support
 
-## 🤝 Destek
+## License
 
-- **Issues:** [GitHub Issues](https://github.com/yourusername/miriadion/issues)
-- **Discussions:** [GitHub Discussions](https://github.com/yourusername/miriadion/discussions)
-
-## 🔮 Gelecek Planları
-
-- [x] FFmpeg.wasm entegrasyonu ✅
-- [x] Gerçek video dönüştürme ✅
-- [x] Modüler kod yapısı ✅
-- [x] Unit testler ✅
-- [x] XSS koruması ✅
-- [ ] Batch işleme (çoklu dosya)
-- [ ] Video düzenleme özellikleri
-- [ ] PWA desteği
-- [ ] Çoklu dil desteği
-- [ ] Backend API (büyük dosyalar için)
-- [ ] Video önizleme
-- [ ] Subtitle desteği
-
----
-
-**Not:** Bu proje aktif geliştirme aşamasındadır. Feedback ve katkılarınızı bekliyoruz!
+See [LICENSE](LICENSE) for the Apache 2.0 license.
