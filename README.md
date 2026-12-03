@@ -1,6 +1,6 @@
 <h1 align="center">Miriadion — Browser Video Converter</h1>
 
-<p align="center">An experimental browser-based video conversion interface with an FFmpeg.wasm integration and modular JavaScript.</p>
+<p align="center">A browser-based video converter with format-specific FFmpeg.wasm encoding and modular JavaScript.</p>
 
 <p align="center">
   <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-B59B00?style=flat-square" />
@@ -24,7 +24,7 @@ Miriadion explores in-browser video conversion using FFmpeg.wasm. It separates t
 
 ## Getting started
 
-Requires Node.js and npm for the development commands, a modern browser, and network access for the FFmpeg CDN.
+Requires Node.js and npm for the development commands, a modern browser, and network access for the FFmpeg CDN. The included `serve.json` enables cross-origin isolation (COOP/COEP) for the current FFmpeg core; use `npm start` rather than opening the HTML file directly.
 
 ```bash
 git clone https://github.com/Mgbaskan/miriadion-main.git
@@ -52,26 +52,26 @@ miriadion-main/
 │   └── styles.css      # Visual styles
 ├── js/
 │   ├── app.js          # UI events and validation
-│   └── converter.js    # FFmpeg integration and fallback
+│   └── converter.js    # FFmpeg integration and real encoding
 ├── tests/
 │   └── app.test.js     # Application tests
 ├── package.json        # Scripts and test configuration
+├── serve.json          # Cross-origin isolation headers
 └── LICENSE
 ```
 
 ## Current limitations
 
 - This is a prototype: end-to-end conversion is not verified for every format.
-- The current conversion routine uses H.264/AAC regardless of selected container; format compatibility may vary.
-- Quality presets affect CRF, but the current command does not apply their resolution settings.
-- If FFmpeg fails to load, the fallback simulates progress and renames the original file without transcoding it.
+- Format-specific encoding selects H.264/AAC for MP4 and MOV, VP9/Opus for WebM, and MPEG-4/MP3 for AVI; actual availability depends on the loaded FFmpeg build.
+- Quality presets apply a resolution bounding box while preserving the aspect ratio.
+- FFmpeg initialization or conversion errors stop the operation; no simulated or renamed input downloads are produced.
 - The interface rejects files larger than 500 MiB; browser memory and runtime restrictions may impose lower practical limits.
 
 ## Roadmap
 
 - Validate format-specific encoding and output files
-- Replace simulated fallback with an explicit failure state
-- Apply resolution presets and improve large-file handling
+- Improve large-file handling and verify browser compatibility
 - Explore batch processing and offline support
 
 ## License
