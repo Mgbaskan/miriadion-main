@@ -5,6 +5,7 @@ let selectedFile = null;
 let selectedFormat = 'mp4';
 let selectedQuality = '1080p';
 let ffmpegLoaded = false;
+let conversionBusy = false;
 
 // DOM elements
 const uploadSection = document.getElementById('uploadSection');
@@ -21,7 +22,7 @@ document.addEventListener('DOMContentLoaded', initApp);
 
 function initApp() {
     setupEventListeners();
-    loadFFmpeg();
+    // Load the engine on demand so failures can be retried.
     animateContainer();
 }
 
@@ -45,7 +46,7 @@ function setupEventListeners() {
     });
 
     // File upload
-    uploadSection.addEventListener('click', () => fileInput.click());
+    uploadSection.addEventListener('click', e => { if (!conversionBusy && e.target !== fileInput) fileInput.click(); });
     
     uploadSection.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -76,6 +77,10 @@ function setupEventListeners() {
 }
 
 function handleFileSelect(file) {
+    if (conversionBusy) return;
+    selectedFile = null;
+    convertBtn.disabled = true;
+    fileInfo.style.display = 'none';
     // File size check
     if (file.size > 500 * 1024 * 1024) {
         showNotification('File size cannot exceed 500MB!', 'error');
@@ -118,26 +123,22 @@ function displayFileInfo(file) {
 }
 
 async function startConversion() {
-    if (!selectedFile) {
-        showNotification('Please select a file first!', 'error');
-        return;
-    }
-
-    if (!ffmpegLoaded) {
-        showNotification('FFmpeg is still loading. Please wait...', 'warning');
-        return;
-    }
-
-    convertBtn.disabled = true;
+    if (!selectedFile || conversionBusy) return;
+    conversionBusy = true;
+    convertBtn.disabled = fileInput.disabled = true;
     progressSection.style.display = 'block';
-    
+    updateProgress(0, 'Loading FFmpeg...');
     try {
         await convertVideo(selectedFile, selectedFormat, selectedQuality);
+        showNotification('Conversion completed successfully!', 'success');
     } catch (error) {
         console.error('Conversion error:', error);
         showNotification('Conversion failed: ' + error.message, 'error');
+    } finally {
+        conversionBusy = false;
+        fileInput.disabled = false;
+        convertBtn.disabled = !selectedFile;
         progressSection.style.display = 'none';
-        convertBtn.disabled = false;
     }
 }
 
