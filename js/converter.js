@@ -43,10 +43,8 @@ async function loadFFmpeg() {
             ffmpegLoaded = false;
             ffmpeg = null;
             throw error;
-        } finally {
-            ffmpegLoadPromise = null;
         }
-    })();
+    })().finally(() => { ffmpegLoadPromise = null; });
     return ffmpegLoadPromise;
 }
 
